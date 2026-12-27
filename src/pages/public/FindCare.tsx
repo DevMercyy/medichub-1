@@ -18,9 +18,9 @@ import { ALL_SPECIALTIES } from '../../data/seed'
 import { CITIES } from '../../data/locations'
 import { cn } from '../../utils/cn'
 
-type Toggle = 'open' | 'emergency' | 'oxygen' | 'appt' | 'verified'
+type Toggle = 'open' | 'emergency' | 'oxygen' | 'blood_bank' | 'theatre' | 'appt' | 'verified'
 const TOGGLES: { key: Toggle; label: string }[] = [
-  { key: 'open', label: 'Open now' }, { key: 'emergency', label: 'Emergency available' }, { key: 'oxygen', label: 'Oxygen available' }, { key: 'appt', label: 'Appointment available' }, { key: 'verified', label: 'Verified' },
+  { key: 'open', label: 'Open now' }, { key: 'emergency', label: 'Emergency available' }, { key: 'oxygen', label: 'Oxygen available' }, { key: 'blood_bank', label: 'Blood bank' }, { key: 'theatre', label: 'Theatre' }, { key: 'appt', label: 'Appointment available' }, { key: 'verified', label: 'Verified' },
 ]
 const DISTANCES = [0, 5, 10, 25, 50]
 const TYPES = ['Teaching', 'Federal Medical Centre', 'Specialist', 'General', 'Private', 'Mission', 'Primary Care']
@@ -32,7 +32,7 @@ export default function FindCare() {
   const { data: all, error } = useLive(listPublicHospitals, ['hospitals', 'hospital_status', 'hospital_capacity', 'hospital_slots', 'hospital_services', 'hospital_reviews'])
   const { location } = useUserLocation()
   const [q, setQ] = useState(params.get('q') ?? '')
-  const [toggles, setToggles] = useState<Set<Toggle>>(() => new Set([params.get('emergency') && 'emergency', params.get('open') && 'open', params.get('appt') && 'appt'].filter(Boolean) as Toggle[]))
+  const [toggles, setToggles] = useState<Set<Toggle>>(() => new Set([params.get('emergency') && 'emergency', params.get('open') && 'open', params.get('appt') && 'appt', params.get('blood_bank') && 'blood_bank', params.get('theatre') && 'theatre'].filter(Boolean) as Toggle[]))
   const [specialty, setSpecialty] = useState(params.get('specialty') ?? '')
   const [type, setType] = useState('')
   const [city, setCity] = useState('')
@@ -56,6 +56,8 @@ export default function FindCare() {
       if (toggles.has('open') && !h.openNow) return false
       if (toggles.has('emergency') && h.status.emergency === 'closed') return false
       if (toggles.has('oxygen') && h.status.oxygen === 'unavailable') return false
+      if (toggles.has('blood_bank') && h.status.bloodBank === 'unavailable') return false
+      if (toggles.has('theatre') && h.status.theatre === 'unavailable') return false
       if (toggles.has('appt') && !h.nextSlot) return false
       if (toggles.has('verified') && h.verification !== 'verified') return false
       if (specialty && !h.specialties.includes(specialty)) return false
@@ -146,7 +148,10 @@ export default function FindCare() {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <p className="text-[14px] text-slate-600" aria-live="polite"><strong className="text-ink tabular">{results.length}</strong> {results.length === 1 ? 'facility' : 'facilities'}</p>
+        <p className="text-[14px] text-slate-600" aria-live="polite" aria-atomic="true">
+          <strong className="text-ink tabular">{results.length}</strong>{' '}
+          {results.length === 1 ? 'facility' : 'facilities'}
+        </p>
         {active.map((a) => <button key={a.label} onClick={a.clear} className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[12.5px] font-semibold text-brand-800 ring-1 ring-brand-100 hover:bg-brand-100">{a.label} <X size={13} aria-label={`Remove ${a.label}`} /></button>)}
         {active.length > 0 && <button onClick={clearAll} className="text-[12.5px] font-semibold text-slate-500 hover:text-ink">Clear all</button>}
         <label className="ml-auto flex items-center gap-2 text-[13px] text-slate-600">Sort

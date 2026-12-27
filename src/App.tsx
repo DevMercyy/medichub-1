@@ -15,6 +15,7 @@ import { RequireRole } from './components/navigation/RequireRole'
 import { ScrollToTop } from './components/navigation/ScrollToTop'
 import { ServerWaking } from './components/navigation/ServerWaking'
 import { VerifyEmailGate } from './components/navigation/VerifyEmailGate'
+import { ErrorBoundary } from './components/navigation/ErrorBoundary'
 import { Spinner } from './components/ui/States'
 
 const Landing = lazy(() => import('./pages/public/Landing'))
@@ -57,6 +58,7 @@ const Scan = lazy(() => import('./pages/public/Scan'))
 const PassCheck = lazy(() => import('./pages/public/PassCheck'))
 const PaymentVerify = lazy(() => import('./pages/payments/PaymentVerify'))
 const TestCheckout = lazy(() => import('./pages/payments/TestCheckout'))
+const PhoneAccess = lazy(() => import('./pages/public/PhoneAccess'))
 const DoctorSchedule = lazy(() => import('./pages/doctor/Schedule'))
 const HospitalPayments = lazy(() => import('./pages/hospital/Payments'))
 const HospitalTeam = lazy(() => import('./pages/hospital/Team'))
@@ -81,6 +83,7 @@ export default function App() {
             <LocationProvider>
               <EmergencyProvider>
                 <CallSheetHost />
+                <ErrorBoundary>
                 <Suspense fallback={<Loading />}>
                   <VerifyEmailGate>
                   <Routes>
@@ -106,6 +109,7 @@ export default function App() {
                       <Route path="/pass/:ref" element={<PassCheck />} />
                       <Route path="/payment/verify" element={<PaymentVerify />} />
                       <Route path="/pay/test/:reference" element={<TestCheckout />} />
+                      <Route path="/phone" element={<PhoneAccess />} />
                       <Route path="/app" element={<RequireRole roles={['patient']}><PatientHome /></RequireRole>} />
                       <Route path="/app/bookings" element={<RequireRole roles={['patient']}><MyBookings /></RequireRole>} />
                       <Route path="/app/bookings/:id" element={<RequireRole roles={['patient']}><BookingPassPage /></RequireRole>} />
@@ -142,6 +146,7 @@ export default function App() {
                   </Routes>
                   </VerifyEmailGate>
                 </Suspense>
+                </ErrorBoundary>
               </EmergencyProvider>
             </LocationProvider>
           </AuthProvider>

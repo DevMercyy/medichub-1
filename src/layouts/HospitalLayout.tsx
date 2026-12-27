@@ -41,6 +41,13 @@ export function HospitalLayout() {
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => setDrawer(false), [pathname])
+  // Close drawer on Escape key
+  useEffect(() => {
+    if (!drawer) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawer(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [drawer])
   const menuLinks = [{ to: '/hospital/profile', label: 'Hospital profile', icon: Settings }]
 
   const Side = (
@@ -77,7 +84,12 @@ export function HospitalLayout() {
         {drawer && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <motion.div className="absolute inset-0 bg-ink/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />
-            <motion.aside className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] bg-ink" initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: 'spring', stiffness: 400, damping: 40 }}>
+            <motion.aside
+              className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] bg-ink"
+              initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 40 }}
+              role="dialog" aria-modal="true" aria-label="Navigation menu"
+            >
               <button onClick={() => setDrawer(false)} className="absolute right-3 top-5 grid h-10 w-10 place-items-center rounded-full text-white/70 hover:bg-white/10" aria-label="Close menu"><X size={20} /></button>
               {Side}
             </motion.aside>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { LocateFixed, Navigation, PhoneCall, Siren } from 'lucide-react'
+import { LocateFixed, Navigation, Phone, PhoneCall, Siren } from 'lucide-react'
 import { useLive } from '../../hooks/useLive'
 import { HOSPITAL_TABLES } from '../../hooks/useMyHospital'
 import { listPublicHospitals, type HospitalView } from '../../services/hospitals'
@@ -42,18 +42,33 @@ export function NearestEmergency() {
             </div>
           </div>
           <a href={tel(best.h.emergencyPhone)} className="mt-4 flex min-h-[68px] items-center justify-center gap-3 rounded-2xl bg-danger-600 px-4 text-white shadow-lift transition hover:bg-danger-700 active:scale-[0.99]" data-testid="call-nearest">
-            <PhoneCall size={24} />
+            <PhoneCall size={24} aria-hidden />
             <span className="text-left"><span className="block font-display text-[20px] font-semibold leading-tight">Call emergency unit</span><span className="block select-all text-[13px] text-white tabular">{best.h.emergencyPhone}</span></span>
           </a>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <a href={directionsUrl(best.h.lat, best.h.lng, location)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm"><Navigation size={15} /> Directions</a>
-            {!location ? <button onClick={() => requestGps()} className="btn btn-secondary btn-sm" disabled={geoState === 'asking'}><LocateFixed size={15} /> {geoState === 'asking' ? 'Locating…' : 'Use my location'}</button> : <Link to="/find?emergency=1" className="btn btn-secondary btn-sm">Other hospitals</Link>}
+            <a href={directionsUrl(best.h.lat, best.h.lng, location)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm"><Navigation size={15} aria-hidden /> Directions</a>
+            {!location ? <button onClick={() => requestGps()} className="btn btn-secondary btn-sm" disabled={geoState === 'asking'}><LocateFixed size={15} aria-hidden /> {geoState === 'asking' ? 'Locating…' : 'Use my location'}</button> : <Link to="/find?emergency=1" className="btn btn-secondary btn-sm">Other hospitals</Link>}
           </div>
+
+          {/* 112 national emergency fallback — always visible, clearly secondary */}
+          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-danger-100 bg-danger-50 px-4 py-3">
+            <Phone size={16} className="shrink-0 text-danger-600" aria-hidden />
+            <span className="flex-1 text-[13px] text-danger-900">Or call <strong>112</strong> — the national emergency number, free from any phone.</span>
+            <a href="tel:112" className="shrink-0 rounded-full bg-danger-600 px-3.5 py-1.5 text-[13px] font-bold text-white hover:bg-danger-700" aria-label="Call 112 national emergency number">Call 112</a>
+          </div>
+
           {!location && <p className="mt-2 text-[12px] text-slate-500">Share your location so we can pick the closest unit. Showing the best-updated unit for now.</p>}
           {nearerNoLine && <p className="mt-2 text-[12px] leading-relaxed text-slate-600"><strong className="text-ink">{nearerNoLine.h.name}</strong> is closer ({fmtKm(nearerNoLine.km!)}) but hasn't given Medic Hub a direct emergency line yet. <a className="font-semibold text-brand-700 underline" href={directionsUrl(nearerNoLine.h.lat, nearerNoLine.h.lng, location)} target="_blank" rel="noopener noreferrer">Directions</a></p>}
         </>
       ) : (
-        <p className="mt-2 text-[14px] text-slate-600">No hospital with a direct emergency line is open on Medic Hub right now. <Link to="/find?emergency=1" className="font-semibold text-brand-700 underline">find the nearest emergency department</Link>.</p>
+        <>
+          <p className="mt-2 text-[14px] text-slate-600">No hospital with a direct emergency line is open on Medic Hub right now. <Link to="/find?emergency=1" className="font-semibold text-brand-700 underline">Find the nearest emergency department</Link>.</p>
+          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-danger-100 bg-danger-50 px-4 py-3">
+            <Phone size={16} className="shrink-0 text-danger-600" aria-hidden />
+            <span className="flex-1 text-[13px] text-danger-900">Call <strong>112</strong> — the national emergency number, free from any phone.</span>
+            <a href="tel:112" className="shrink-0 rounded-full bg-danger-600 px-3.5 py-1.5 text-[13px] font-bold text-white hover:bg-danger-700" aria-label="Call 112 national emergency number">Call 112</a>
+          </div>
+        </>
       )}
     </section>
   )

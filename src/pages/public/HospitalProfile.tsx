@@ -156,7 +156,12 @@ export default function HospitalProfile() {
             <FreshnessNote h={h} variant="banner" className="mt-3" />
             {(DEMO || !h.publicRecord) && <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <Tile label="Emergency department" icon={Siren} changed={changed.has('emergency')} big><Pill tone={emergencyTone(h.status.emergency)} pulse={h.status.emergency !== 'closed'}>{emergencyLabel(h.status.emergency)}</Pill><span className="ml-2 text-[12px] text-slate-500">Emergency capacity: <strong className={cn(changed.has('ecap') && 'text-amber-700')}>{capLabel(h.capacity.emergency)}</strong></span></Tile>
-              <Tile label="Overall capacity" icon={Activity} changed={changed.has('overall')} big><Pill tone={capTone(h.capacity.overall)}>{capLabel(h.capacity.overall)}</Pill><span className="ml-2 text-[12px] text-slate-500 tabular"><BedDouble size={12} className="-mt-0.5 mr-1 inline" />{h.capacity.bedsAvailable} of {h.capacity.bedsTotal} beds free</span></Tile>
+              <Tile label="Overall capacity" icon={Activity} changed={changed.has('overall')} big>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Pill tone={capTone(h.capacity.overall)}>{capLabel(h.capacity.overall)}</Pill>
+                  <span className="text-[12px] text-slate-500 tabular"><BedDouble size={12} className="-mt-0.5 mr-1 inline" />{h.capacity.bedsAvailable} of {h.capacity.bedsTotal} beds free</span>
+                </div>
+              </Tile>
               {RES.map((r) => <Tile key={r.key} label={r.label} icon={r.icon} changed={changed.has(r.key)}><Pill tone={availTone(h.status[r.key])}>{availLabel(h.status[r.key])}</Pill></Tile>)}
             </div>}
             <p className="mt-2 text-[12px] text-slate-500">{h.publicRecord ? (DEMO ? 'Demo status for illustration. This hospital does not report to Medic Hub yet.' : 'This hospital does not report its status to Medic Hub yet.') : 'Status is reported by the hospital and can change quickly.'} Call ahead if you're travelling far. In an emergency, call the hospital's emergency line.</p>

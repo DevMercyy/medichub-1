@@ -3,7 +3,7 @@ import { DEMO } from '../../config'
 import { Stars } from '../ui/Stars'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { CalendarClock, MapPin, Navigation, Wind, Activity, Siren } from 'lucide-react'
+import { BedDouble, CalendarClock, MapPin, Navigation, Wind, Activity, Siren } from 'lucide-react'
 import type { HospitalView } from '../../services/hospitals'
 import { HospitalAvatar, HospitalCover } from '../ui/HospitalAvatar'
 import { Pill, availLabel, availTone, capLabel, capTone, emergencyLabel, emergencyTone } from '../ui/StatusPill'
@@ -45,10 +45,13 @@ export function HospitalCard({ h, distance, highlight, onHover }: { h: HospitalV
 
         <FreshnessNote h={h} className="mt-3" />
         {(DEMO || !h.publicRecord) && <dl className="mt-2 grid grid-cols-3 gap-2">
-          <div><dt className="flex items-center gap-1 text-[11px] font-medium text-slate-500"><Siren size={11} /> Emergency</dt><dd className="mt-1"><Pill tone={emergencyTone(h.status.emergency)} size="sm">{emergencyLabel(h.status.emergency)}</Pill></dd></div>
-          <div><dt className="flex items-center gap-1 text-[11px] font-medium text-slate-500"><Activity size={11} /> Capacity</dt><dd className="mt-1"><Pill tone={capTone(h.capacity.overall)} size="sm">{capLabel(h.capacity.overall)}</Pill></dd></div>
-          <div><dt className="flex items-center gap-1 text-[11px] font-medium text-slate-500"><Wind size={11} /> Oxygen</dt><dd className="mt-1"><Pill tone={availTone(h.status.oxygen)} size="sm">{availLabel(h.status.oxygen)}</Pill></dd></div>
+          <div><dt className="flex items-center gap-1 text-[11px] font-medium text-slate-500 truncate"><Siren size={11} aria-hidden /> Emergency</dt><dd className="mt-1 min-w-0"><Pill tone={emergencyTone(h.status.emergency)} size="sm">{emergencyLabel(h.status.emergency)}</Pill></dd></div>
+          <div><dt className="flex items-center gap-1 text-[11px] font-medium text-slate-500 truncate"><Activity size={11} aria-hidden /> Capacity</dt><dd className="mt-1 min-w-0"><Pill tone={capTone(h.capacity.overall)} size="sm">{capLabel(h.capacity.overall)}</Pill></dd></div>
+          <div><dt className="flex items-center gap-1 text-[11px] font-medium text-slate-500 truncate"><Wind size={11} aria-hidden /> Oxygen</dt><dd className="mt-1 min-w-0"><Pill tone={availTone(h.status.oxygen)} size="sm">{availLabel(h.status.oxygen)}</Pill></dd></div>
         </dl>}
+        {(DEMO || !h.publicRecord) && h.capacity.bedsTotal > 0 && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-[12px] text-slate-600"><BedDouble size={13} className="text-slate-400" aria-hidden /><span><strong className="font-semibold text-ink tabular">{h.capacity.bedsAvailable}</strong> of <strong className="tabular">{h.capacity.bedsTotal}</strong> beds available</span></p>
+        )}
 
         <div className="mt-3.5 flex flex-wrap gap-1.5">
           {h.specialties.slice(0, 3).map((s) => <span key={s} className="rounded-md bg-canvas px-2 py-0.5 text-[12px] font-medium text-slate-600 ring-1 ring-line">{s}</span>)}
@@ -65,7 +68,7 @@ export function HospitalCard({ h, distance, highlight, onHover }: { h: HospitalV
           <Link to={`/hospitals/${h.id}`} className="btn btn-secondary px-3">View</Link>
           {showEmergencyRoute && (
             <a href={directionsUrl(h.lat, h.lng, location)} target="_blank" rel="noopener noreferrer" className="btn grid w-11 place-items-center bg-danger-50 px-0 text-danger-700 ring-1 ring-danger-100 hover:bg-danger-100" aria-label={`Emergency route to ${h.name} (opens Google Maps)`} title="Emergency route">
-              <Navigation size={17} />
+              <Navigation size={17} aria-hidden />
             </a>
           )}
         </div>
